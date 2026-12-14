@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="635" rx="220" ry="26" fill="#111827" opacity="0.14"/>
+  <!-- Paddle 2 (behind, black rubber) -->
+  <g transform="rotate(18 460 390)">
+    <rect x="442" y="455" width="44" height="150" rx="16" fill="#d97706"/>
+    <ellipse cx="464" cy="335" rx="122" ry="136" fill="#1f2937" stroke="#b45309" stroke-width="8"/>
+  </g>
+  <!-- Paddle 1 (front, red rubber) -->
+  <g transform="rotate(-18 330 390)">
+    <rect x="308" y="455" width="44" height="150" rx="16" fill="#b45309"/>
+    <rect x="319" y="475" width="22" height="110" rx="6" fill="#16a34a"/>
+    <ellipse cx="330" cy="335" rx="122" ry="136" fill="#dc2626" stroke="#f59e0b" stroke-width="8"/>
+  </g>
+  <!-- 3 TT balls -->
+  <circle cx="520" cy="575" r="32" fill="#ffffff" stroke="#d1d5db" stroke-width="2"/>
+  <circle cx="585" cy="590" r="32" fill="#f97316" stroke="#ea580c" stroke-width="2"/>
+  <circle cx="445" cy="598" r="32" fill="#ffffff" stroke="#d1d5db" stroke-width="2"/>
+</svg>

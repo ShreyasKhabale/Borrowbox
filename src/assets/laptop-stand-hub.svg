@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+    <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5e7eb"/>
+      <stop offset="55%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="aluDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="625" rx="250" ry="30" fill="#111827" opacity="0.13"/>
+  <!-- Base plate -->
+  <path d="M210 580 L540 580 L585 605 L245 605 Z" fill="url(#aluDark)"/>
+  <rect x="210" y="572" width="330" height="14" rx="7" fill="url(#alu)"/>
+  <!-- Support arms -->
+  <path d="M265 574 L385 335 L425 335 L305 574 Z" fill="url(#aluDark)"/>
+  <path d="M465 574 L525 335 L560 335 L500 574 Z" fill="#94a3b8"/>
+  <!-- Angled top tray -->
+  <polygon points="180,365 495,215 625,275 310,435" fill="url(#alu)" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="245,358 475,248 560,288 330,398" fill="#dfe3e7"/>
+  <!-- Rubber grip pads -->
+  <rect x="218" y="388" width="46" height="12" rx="6" transform="rotate(-25 218 388)" fill="#1f2937"/>
+  <rect x="330" y="420" width="46" height="12" rx="6" transform="rotate(-25 330 420)" fill="#1f2937"/>
+  <!-- USB-C Hub beside stand -->
+  <rect x="445" y="535" width="180" height="44" rx="10" fill="#334155"/>
+  <rect x="453" y="541" width="164" height="32" rx="7" fill="#475569"/>
+  <rect x="468" y="551" width="22" height="12" rx="2" fill="#0f172a"/>
+  <rect x="500" y="551" width="22" height="12" rx="2" fill="#0f172a"/>
+  <rect x="532" y="551" width="26" height="12" rx="2" fill="#0f172a"/>
+  <circle cx="585" cy="557" r="4.5" fill="#16a34a"/>
+  <path d="M445 557 Q395 557 380 515" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+  <rect x="366" y="495" width="28" height="22" rx="4" fill="#94a3b8"/>
+</svg>

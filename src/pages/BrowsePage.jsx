@@ -31,7 +31,7 @@ export default function BrowsePage() {
         category === 'all' || product.categories.includes(category);
       const matchesTerm =
         !needle ||
-        `${product.name} ${product.tagline} ${product.description}`
+        `${product.name} ${product.tagline} ${product.description} ${product.features.join(' ')} ${product.categories.map((c) => categoryById[c]?.name || c).join(' ')}`
           .toLowerCase()
           .includes(needle);
       const matchesAvailability = !availableOnly || product.available;
@@ -150,11 +150,17 @@ export default function BrowsePage() {
         </div>
 
         {results.length > 0 ? (
-          <div className="product-grid product-grid--browse">
-            {results.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="product-grid product-grid--browse">
+              {results.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+            <p className="fine-print">
+              <Icon name="info" size={14} /> Sample prototype catalogue — prices,
+              stock counts, ratings and host profiles are illustrative mock data.
+            </p>
+          </>
         ) : (
           <div className="empty-state">
             <span className="empty-icon">

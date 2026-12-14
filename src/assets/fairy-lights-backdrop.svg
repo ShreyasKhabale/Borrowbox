@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+    <radialGradient id="bulb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#facc15" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="645" rx="240" ry="26" fill="#111827" opacity="0.13"/>
+  <!-- Backdrop T-stand -->
+  <rect x="389" y="210" width="22" height="420" rx="6" fill="#1f2937"/>
+  <path d="M400 545 L285 635 L312 638 L400 568 L488 638 L515 635 Z" fill="#374151"/>
+  <rect x="150" y="195" width="500" height="22" rx="10" fill="#1f2937"/>
+  <!-- Draped curtain fairy lights -->
+  <g stroke="#d97706" stroke-width="3" fill="none" opacity="0.8">
+    <path d="M180 217 Q240 275 300 217"/>
+    <path d="M300 217 Q350 285 400 217"/>
+    <path d="M400 217 Q450 285 500 217"/>
+    <path d="M500 217 Q560 275 620 217"/>
+    <line x1="215" y1="228" x2="215" y2="510"/>
+    <line x1="285" y1="230" x2="285" y2="525"/>
+    <line x1="350" y1="242" x2="350" y2="505"/>
+    <line x1="450" y1="242" x2="450" y2="505"/>
+    <line x1="515" y1="230" x2="515" y2="525"/>
+    <line x1="585" y1="228" x2="585" y2="510"/>
+  </g>
+  <!-- Warm glowing LED bulbs -->
+  <g>
+    <circle cx="215" cy="285" r="24" fill="url(#bulb)"/><circle cx="215" cy="285" r="7" fill="#fef9c3"/>
+    <circle cx="215" cy="390" r="24" fill="url(#bulb)"/><circle cx="215" cy="390" r="7" fill="#fef9c3"/>
+    <circle cx="215" cy="495" r="24" fill="url(#bulb)"/><circle cx="215" cy="495" r="7" fill="#fef9c3"/>
+    <circle cx="285" cy="330" r="24" fill="url(#bulb)"/><circle cx="285" cy="330" r="7" fill="#fef9c3"/>
+    <circle cx="285" cy="445" r="24" fill="url(#bulb)"/><circle cx="285" cy="445" r="7" fill="#fef9c3"/>
+    <circle cx="350" cy="300" r="24" fill="url(#bulb)"/><circle cx="350" cy="300" r="7" fill="#fef9c3"/>
+    <circle cx="350" cy="410" r="24" fill="url(#bulb)"/><circle cx="350" cy="410" r="7" fill="#fef9c3"/>
+    <circle cx="450" cy="300" r="24" fill="url(#bulb)"/><circle cx="450" cy="300" r="7" fill="#fef9c3"/>
+    <circle cx="450" cy="410" r="24" fill="url(#bulb)"/><circle cx="450" cy="410" r="7" fill="#fef9c3"/>
+    <circle cx="515" cy="330" r="24" fill="url(#bulb)"/><circle cx="515" cy="330" r="7" fill="#fef9c3"/>
+    <circle cx="515" cy="445" r="24" fill="url(#bulb)"/><circle cx="515" cy="445" r="7" fill="#fef9c3"/>
+    <circle cx="585" cy="285" r="24" fill="url(#bulb)"/><circle cx="585" cy="285" r="7" fill="#fef9c3"/>
+    <circle cx="585" cy="390" r="24" fill="url(#bulb)"/><circle cx="585" cy="390" r="7" fill="#fef9c3"/>
+    <circle cx="585" cy="495" r="24" fill="url(#bulb)"/><circle cx="585" cy="495" r="7" fill="#fef9c3"/>
+  </g>
+</svg>

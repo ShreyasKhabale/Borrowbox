@@ -30,20 +30,40 @@ npm run preview  # preview the production build
 - **Product details** — image, description, condition, rating, host, per-day
   price, refundable deposit, duration selector and date pickers with a live
   price estimate.
-- **Booking / checkout** — rental dates, renter details, rental charges,
-  refundable deposit, total estimated amount, and a simulated confirmation with
-  a booking code.
-- **My Bookings** — upcoming, active and completed rentals with status, return
-  dates, totals and a "mark as returned" action.
+- **Booking / checkout** — unified multi-item cart checkout (`#/checkout`) and
+  direct single-item booking (`#/book/:id`), customer validation, unique
+  `BB-YYYYMMDD-XXXXXX` booking references, and EmailJS team + auto-reply
+  acknowledgement notifications.
+- **My Bookings & Tracking** — local booking reference search (`#/bookings`),
+  four lifecycle tabs (`Upcoming`, `Active`, `Completed`, `Cancelled`),
+  dedicated booking detail view (`#/bookings/:id`) with a visual `statusHistory`
+  timeline, EmailJS notification status/retry, and local cancellation & return
+  reporting with confirmation dialogs.
 - **Login / Sign up** — mock authentication held in `localStorage`.
 - **How It Works** — four-step flow, buy-vs-rent comparison and FAQs.
 
-State (session, bookings, location) persists in `localStorage`; three sample
+State (session, cart, bookings, location) persists in `localStorage`; three sample
 bookings are seeded on first load so the bookings screen is populated.
+
+## EmailJS Setup (Phase 4)
+
+Copy `.env.example` to `.env.local` for local development and set your EmailJS
+public configuration values:
+
+```bash
+VITE_EMAILJS_SERVICE_ID=your_emailjs_service_id
+VITE_EMAILJS_PUBLIC_KEY=your_emailjs_public_key
+VITE_EMAILJS_TEAM_TEMPLATE_ID=your_emailjs_team_template_id
+```
+
+For GitHub Pages deployment, add the same three names as GitHub Repository
+Variables under **Settings → Secrets and variables → Actions → Variables**.
+Customer acknowledgement emails are sent via the EmailJS template's **Linked
+Template / Auto-Reply** using `{{customer_email}}`.
 
 ## Stack
 
-React 19 + Vite. No backend, no external services.
+React 19 + Vite + `@emailjs/browser`. No backend database or online payment gateway.
 
 ## Sample catalogue
 

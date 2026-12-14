@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="635" rx="250" ry="28" fill="#111827" opacity="0.13"/>
+  <!-- Tilt support back -->
+  <rect x="230" y="520" width="340" height="65" rx="10" fill="#475569"/>
+  <!-- Board surface -->
+  <polygon points="120,545 190,210 610,210 680,545" fill="#f8fafc" stroke="#94a3b8" stroke-width="8"/>
+  <!-- A2 Sheet -->
+  <polygon points="168,515 222,245 578,245 632,515" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <!-- Blueprint lines -->
+  <rect x="255" y="295" width="280" height="145" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+  <circle cx="395" cy="368" r="46" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <line x1="255" y1="368" x2="535" y2="368" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+  <!-- T-Square parallel ruler -->
+  <rect x="130" y="388" width="540" height="36" rx="4" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3"/>
+  <rect x="115" y="352" width="34" height="108" rx="6" fill="#1f2937"/>
+  <!-- Paper clips -->
+  <rect x="238" y="232" width="34" height="22" rx="4" fill="#334155"/>
+  <rect x="528" y="232" width="34" height="22" rx="4" fill="#334155"/>
+</svg>

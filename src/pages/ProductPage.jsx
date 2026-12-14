@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icons';
 import Stars from '../components/Stars';
 import ProductCard from '../components/ProductCard';
@@ -17,13 +17,29 @@ const DURATIONS = [1, 3, 7];
 
 export default function ProductPage({ id }) {
   const product = productById[id];
-  const { location, notify } = useApp();
+  const { location, notify, cart, addToCart } = useApp();
   const today = todayISO();
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(addDaysISO(today, 2));
+  const [quantity, setQuantity] = useState(1);
+  const [cartFeedback, setCartFeedback] = useState(null);
+
+  useEffect(() => {
+    setQuantity(1);
+    setCartFeedback(null);
+  }, [id]);
+
+  const inCartQty = useMemo(
+    () => cart.find((item) => item.productId === id)?.quantity ?? 0,
+    [cart, id]
+  );
 
   const days = rentalDays(start, end);
-  const rental = days * (product?.price || 0);
+  const rental = days * (product?.price || 0) * quantity;
+  const depositTotal = (product?.deposit || 0) * quantity;
+  const maxStock = product?.stock || 0;
+  const isAvailable = Boolean(product?.available && maxStock > 0);
+  const remainingStock = Math.max(0, maxStock - inCartQty);
 
   const similar = useMemo(() => {
     if (!product) return [];
@@ -50,11 +66,69 @@ export default function ProductPage({ id }) {
 
   function pickDuration(duration) {
     setEnd(addDaysISO(start, duration - 1));
+    setCartFeedback(null);
   }
 
   function changeStart(value) {
     setStart(value);
     if (value > end) setEnd(addDaysISO(value, days - 1));
+    setCartFeedback(null);
+  }
+
+  function changeQuantity(nextQty) {
+    if (!isAvailable) return;
+    if (nextQty < 1) return;
+    if (nextQty > maxStock) {
+      setCartFeedback({
+        type: 'error',
+        message: `Only ${maxStock} ${maxStock === 1 ? 'unit' : 'units'} available in sample stock.`,
+      });
+      return;
+    }
+    setQuantity(nextQty);
+    setCartFeedback(null);
+  }
+
+  function handleAddToCart() {
+    if (!isAvailable) {
+      setCartFeedback({
+        type: 'error',
+        message: 'This item is currently unavailable for rent.',
+      });
+      return;
+    }
+    if (start < today) {
+      setCartFeedback({
+        type: 'error',
+        message: 'Pickup date cannot be in the past.',
+      });
+      return;
+    }
+    if (end < start) {
+      setCartFeedback({
+        type: 'error',
+        message: 'Return date must be on or after the pickup date.',
+      });
+      return;
+    }
+
+    const result = addToCart(product.id, {
+      quantity,
+      startDate: start,
+      endDate: end,
+    });
+
+    if (result.ok) {
+      setCartFeedback({
+        type: 'success',
+        message: `Added ${quantity} × ${product.name} to your rental cart.`,
+      });
+    } else {
+      setCartFeedback({
+        type: 'error',
+        message: result.error,
+      });
+    }
   }
 
   function bookNow() {
@@ -62,7 +136,7 @@ export default function ProductPage({ id }) {
       notify('Return date must be on or after the pickup date.');
       return;
     }
-    navigate(`/book/${product.id}?start=${start}&end=${end}`);
+    navigate(`/book/${product.id}?start=${start}&end=${end}&qty=${quantity}`);
   }
 
   const category = categoryById[product.categories[0]];
@@ -96,10 +170,10 @@ export default function ProductPage({ id }) {
           <div className="detail-main">
             <div className="detail-topline">
               <span className="product-cat">{category?.name}</span>
-              <span className={product.available ? 'pill pill--ok' : 'pill pill--off'}>
+              <span className={isAvailable ? 'pill pill--ok' : 'pill pill--off'}>
                 <span className="pill-dot" />
-                {product.available
-                  ? `${product.stock} available`
+                {isAvailable
+                  ? `${product.stock} in sample stock`
                   : `Available from ${formatDate(product.availableFrom)}`}
               </span>
             </div>
@@ -126,13 +200,13 @@ export default function ProductPage({ id }) {
               </div>
               <div className="price-deposit">
                 <span>Refundable deposit</span>
-                <strong>{money(product.deposit)}</strong>
+                <strong>{money(product.deposit)} / unit</strong>
               </div>
             </div>
 
             <div className="booking-box">
               <div className="booking-box-head">
-                <h3>Choose your rental dates</h3>
+                <h3>Choose your rental dates & quantity</h3>
                 <span className="muted-sm">
                   {days} {days === 1 ? 'day' : 'days'} selected
                 </span>
@@ -154,7 +228,10 @@ export default function ProductPage({ id }) {
                     type="date"
                     value={end}
                     min={start}
-                    onChange={(event) => setEnd(event.target.value)}
+                    onChange={(event) => {
+                      setEnd(event.target.value);
+                      setCartFeedback(null);
+                    }}
                   />
                 </label>
               </div>
@@ -172,33 +249,102 @@ export default function ProductPage({ id }) {
                 ))}
               </div>
 
+              <div className="product-qty-row">
+                <div>
+                  <span className="cart-control-label">Quantity</span>
+                  <span className="product-qty-stock">
+                    {isAvailable
+                      ? inCartQty > 0
+                        ? `${inCartQty} in cart · ${remainingStock} remaining of ${maxStock} sample stock`
+                        : `${maxStock} available in sample stock`
+                      : 'Currently out of stock'}
+                  </span>
+                </div>
+                <div className="qty-stepper" role="group" aria-label="Select quantity">
+                  <button
+                    type="button"
+                    className="qty-btn"
+                    onClick={() => changeQuantity(quantity - 1)}
+                    disabled={!isAvailable || quantity <= 1}
+                    aria-label="Decrease quantity"
+                  >
+                    <Icon name="minus" size={14} />
+                  </button>
+                  <span className="qty-value" aria-live="polite">
+                    {isAvailable ? quantity : 0}
+                  </span>
+                  <button
+                    type="button"
+                    className="qty-btn"
+                    onClick={() => changeQuantity(quantity + 1)}
+                    disabled={!isAvailable}
+                    aria-label="Increase quantity"
+                  >
+                    <Icon name="plus" size={14} />
+                  </button>
+                </div>
+              </div>
+
               <div className="booking-summary-line">
                 <span>
-                  {money(product.price)} × {days} {days === 1 ? 'day' : 'days'}
+                  {money(product.price)} × {days} {days === 1 ? 'day' : 'days'} × {quantity}
                 </span>
                 <strong>{money(rental)}</strong>
               </div>
               <div className="booking-summary-line">
-                <span>+ Refundable security deposit</span>
-                <strong>{money(product.deposit)}</strong>
+                <span>+ Refundable security deposit ({quantity} × {money(product.deposit)})</span>
+                <strong>{money(depositTotal)}</strong>
               </div>
               <div className="booking-summary-line booking-summary-line--total">
                 <span>Estimated total</span>
-                <strong>{money(rental + product.deposit)}</strong>
+                <strong>{money(rental + depositTotal)}</strong>
               </div>
 
-              <button
-                className="btn btn--primary btn--lg btn--block"
-                onClick={bookNow}
-                disabled={!product.available}
-              >
-                {product.available ? 'Book Now' : 'Currently unavailable'}
-                {product.available && <Icon name="arrowRight" size={17} />}
-              </button>
+              <div className="booking-cta-row">
+                <button
+                  type="button"
+                  className="btn btn--primary btn--lg"
+                  onClick={handleAddToCart}
+                  disabled={!isAvailable}
+                >
+                  <Icon name="cart" size={17} />
+                  {isAvailable ? 'Add to Cart' : 'Unavailable'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--lg"
+                  onClick={bookNow}
+                  disabled={!isAvailable}
+                >
+                  {isAvailable ? 'Book Now' : 'Currently unavailable'}
+                  {isAvailable && <Icon name="arrowRight" size={17} />}
+                </button>
+              </div>
+
+              {cartFeedback && (
+                <div
+                  className={
+                    cartFeedback.type === 'success' ? 'cart-feedback' : 'form-error'
+                  }
+                  role="status"
+                >
+                  <Icon
+                    name={cartFeedback.type === 'success' ? 'check' : 'info'}
+                    size={15}
+                  />
+                  <span>{cartFeedback.message}</span>
+                  {cartFeedback.type === 'success' && (
+                    <a className="cart-feedback-link" href="#/cart">
+                      View cart <Icon name="arrowRight" size={14} />
+                    </a>
+                  )}
+                </div>
+              )}
+
               <p className="fine-print">
                 <Icon name="info" size={14} />
-                No payment is taken — this is a prototype with simulated
-                confirmations.
+                No payment is taken — sample stock counts are illustrative and not
+                decremented on cart add.
               </p>
             </div>
 
@@ -230,8 +376,12 @@ export default function ProductPage({ id }) {
                     <Icon name="pin" size={13} /> {location} · Gate 2 pickup hub
                   </span>
                 </div>
-                <span className="pill pill--soft">Verified</span>
+                <span className="pill pill--soft">Sample host</span>
               </div>
+              <p className="fine-print">
+                <Icon name="info" size={14} /> Ratings, review counts and host
+                details shown here are sample prototype data.
+              </p>
             </section>
           </div>
         </div>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1f2937"/>
+      <stop offset="50%" stop-color="#374151"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="645" rx="190" ry="26" fill="#111827" opacity="0.14"/>
+  <!-- Headband -->
+  <path d="M210 420 C195 215, 290 140, 400 140 C510 140, 605 215, 590 420" fill="none" stroke="url(#band)" stroke-width="38" stroke-linecap="round"/>
+  <path d="M250 300 C275 185, 340 164, 400 164 C460 164, 525 185, 550 300" fill="none" stroke="#4b5563" stroke-width="12" stroke-linecap="round"/>
+  <!-- Hinges -->
+  <rect x="195" y="388" width="28" height="60" rx="8" fill="#9ca3af"/>
+  <rect x="577" y="388" width="28" height="60" rx="8" fill="#9ca3af"/>
+  <!-- Left earcup -->
+  <ellipse cx="242" cy="510" rx="58" ry="102" transform="rotate(-10 242 510)" fill="#1f2937"/>
+  <ellipse cx="268" cy="510" rx="44" ry="88" transform="rotate(-10 268 510)" fill="#111827"/>
+  <ellipse cx="222" cy="510" rx="34" ry="74" transform="rotate(-10 222 510)" fill="#374151"/>
+  <!-- Right earcup -->
+  <ellipse cx="558" cy="510" rx="58" ry="102" transform="rotate(10 558 510)" fill="#1f2937"/>
+  <ellipse cx="532" cy="510" rx="44" ry="88" transform="rotate(10 532 510)" fill="#111827"/>
+  <ellipse cx="578" cy="510" rx="34" ry="74" transform="rotate(10 578 510)" fill="#374151"/>
+  <!-- ANC button indicator -->
+  <circle cx="585" cy="548" r="6" fill="#16a34a"/>
+</svg>

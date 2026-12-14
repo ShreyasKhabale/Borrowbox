@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="640" rx="250" ry="30" fill="#111827" opacity="0.14"/>
+  <!-- Mummy sleeping bag body -->
+  <path d="M225 220 C225 145, 365 145, 395 215 L435 565 C440 615, 255 620, 240 565 Z" fill="#15803d"/>
+  <!-- Hood inner -->
+  <ellipse cx="305" cy="215" rx="58" ry="44" fill="#1f2937"/>
+  <ellipse cx="305" cy="222" rx="44" ry="32" fill="#374151"/>
+  <!-- Quilted baffles -->
+  <g stroke="#166534" stroke-width="5" opacity="0.7">
+    <path d="M235 315 Q325 335 408 310" fill="none"/>
+    <path d="M237 380 Q328 400 416 375" fill="none"/>
+    <path d="M239 445 Q330 465 424 440" fill="none"/>
+    <path d="M241 510 Q332 530 432 505" fill="none"/>
+  </g>
+  <!-- Compression stuff sack beside -->
+  <rect x="465" y="345" width="165" height="255" rx="54" fill="#1f2937"/>
+  <rect x="465" y="405" width="165" height="20" fill="#16a34a"/>
+  <rect x="465" y="515" width="165" height="20" fill="#16a34a"/>
+  <rect x="536" y="335" width="22" height="275" rx="6" fill="#111827"/>
+</svg>

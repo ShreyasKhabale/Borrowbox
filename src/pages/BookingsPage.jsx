@@ -1,41 +1,148 @@
 import { useMemo, useState } from 'react';
+import BookingActionDialog from '../components/BookingActionDialog';
 import Icon from '../components/Icons';
 import { productById } from '../data/products';
 import { useApp } from '../context/AppContext';
-import { bookingStatus, formatDate, money, rentalDays } from '../lib/utils';
+import {
+  bookingStatus,
+  canTransitionStatus,
+  formatDate,
+  formatDateTime,
+  money,
+  normalizeBookingItems,
+  rentalDays,
+  statusSlug,
+} from '../lib/utils';
 
-const TABS = ['Upcoming', 'Active', 'Completed'];
+const TABS = ['Upcoming', 'Active', 'Completed', 'Cancelled'];
+
+function matchesTab(status, tab) {
+  if (tab === 'Upcoming') {
+    return (
+      status === 'Requested' ||
+      status === 'Confirmed' ||
+      status === 'Ready for Pickup'
+    );
+  }
+  if (tab === 'Active') {
+    return status === 'Active';
+  }
+  if (tab === 'Completed') {
+    return status === 'Returned';
+  }
+  if (tab === 'Cancelled') {
+    return status === 'Cancelled';
+  }
+  return false;
+}
+
+function getDisplayDuration(booking, items) {
+  if (items.length === 1) {
+    return items[0].duration;
+  }
+  if (booking.startDate && booking.endDate) {
+    return rentalDays(booking.startDate, booking.endDate);
+  }
+  return items[0]?.duration || 1;
+}
 
 export default function BookingsPage() {
-  const { bookings, completeBooking } = useApp();
+  const { bookings, cancelBooking, completeBooking } = useApp();
   const [tab, setTab] = useState('Upcoming');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [pendingAction, setPendingAction] = useState(null);
+  const [actionFeedback, setActionFeedback] = useState(null);
 
   const enriched = useMemo(
     () =>
-      bookings
-        .map((booking) => ({
+      bookings.map((booking) => {
+        const status = bookingStatus(booking);
+        const items = normalizeBookingItems(booking, productById);
+        const ref = booking.bookingId || booking.id;
+        return {
           ...booking,
-          status: bookingStatus(booking),
+          ref,
+          status,
+          items,
           product: productById[booking.productId],
-        }))
-        .sort((a, b) => a.startDate.localeCompare(b.startDate)),
+        };
+      }),
     [bookings]
   );
 
-  const counts = TABS.reduce((acc, name) => {
-    acc[name] = enriched.filter((booking) => booking.status === name).length;
-    return acc;
-  }, {});
+  const counts = useMemo(
+    () =>
+      TABS.reduce((acc, name) => {
+        acc[name] = enriched.filter((booking) =>
+          matchesTab(booking.status, name)
+        ).length;
+        return acc;
+      }, {}),
+    [enriched]
+  );
 
-  const visible = enriched
-    .filter((booking) => booking.status === tab)
-    .sort((a, b) =>
-      tab === 'Completed'
-        ? b.startDate.localeCompare(a.startDate)
-        : a.startDate.localeCompare(b.startDate)
-    );
+  const trimmedSearch = searchQuery.trim();
+  const normalizedSearch = trimmedSearch.toUpperCase();
+  const isSearching = normalizedSearch.length > 0;
 
-  const activeCount = counts.Active;
+  const visible = useMemo(() => {
+    const base = isSearching
+      ? enriched.filter((booking) =>
+          String(booking.ref || '')
+            .trim()
+            .toUpperCase()
+            .includes(normalizedSearch)
+        )
+      : enriched.filter((booking) => matchesTab(booking.status, tab));
+
+    return [...base].sort((a, b) => {
+      if (!isSearching && tab === 'Completed') {
+        return (
+          (b.returnedAt || b.endDate || '').localeCompare(
+            a.returnedAt || a.endDate || ''
+          ) || (b.createdAtISO || '').localeCompare(a.createdAtISO || '')
+        );
+      }
+      if (!isSearching && tab === 'Cancelled') {
+        return (
+          (b.cancelledAt || b.updatedAt || '').localeCompare(
+            a.cancelledAt || a.updatedAt || ''
+          ) || (b.createdAtISO || '').localeCompare(a.createdAtISO || '')
+        );
+      }
+      return (
+        (b.createdAtISO || '').localeCompare(a.createdAtISO || '') ||
+        String(a.startDate || '').localeCompare(String(b.startDate || ''))
+      );
+    });
+  }, [enriched, isSearching, normalizedSearch, tab]);
+
+  function handleConfirmAction(reason) {
+    if (!pendingAction) return;
+    const { action, booking } = pendingAction;
+    const ref = booking.ref || booking.bookingId || booking.id;
+    const result =
+      action === 'cancel'
+        ? cancelBooking(ref, reason)
+        : completeBooking(ref);
+
+    setPendingAction(null);
+
+    if (result.ok) {
+      setActionFeedback({
+        type: 'success',
+        text:
+          action === 'cancel'
+            ? `Booking ${ref} was marked as Cancelled locally in this browser.`
+            : `Booking ${ref} was marked as Returned locally and moved to Completed (not independently verified by the BorrowBox team).`,
+      });
+    } else {
+      setActionFeedback({
+        type: 'error',
+        text: result.error || 'Unable to update booking status.',
+      });
+    }
+  }
 
   return (
     <div className="page">
@@ -47,7 +154,8 @@ export default function BookingsPage() {
             </span>
             <h1>My Bookings</h1>
             <p className="page-sub">
-              {bookings.length} total rentals · {activeCount} out on rent right now
+              {bookings.length} saved {bookings.length === 1 ? 'record' : 'records'} in
+              this browser · {counts.Active} active · {counts.Upcoming} upcoming
             </p>
           </div>
           <a className="btn btn--primary" href="#/browse">
@@ -55,118 +163,274 @@ export default function BookingsPage() {
           </a>
         </div>
 
-        <div className="tabs" role="tablist">
-          {TABS.map((name) => (
-            <button
-              key={name}
-              role="tab"
-              aria-selected={tab === name}
-              className={`tab ${tab === name ? 'is-active' : ''}`}
-              onClick={() => setTab(name)}
-            >
-              {name}
-              <span className="tab-count">{counts[name]}</span>
-            </button>
-          ))}
-        </div>
+        <section className="booking-search-panel" aria-label="Search bookings by reference">
+          <div className="booking-search-row">
+            <label className="booking-search-field">
+              <Icon name="search" size={18} />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search by booking reference (e.g. BB-20261214-A8K42P)"
+                aria-label="Booking reference"
+              />
+            </label>
+            {isSearching && (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setSearchQuery('')}
+              >
+                Clear search
+              </button>
+            )}
+          </div>
+          <p className="booking-search-note">
+            <Icon name="info" size={14} />
+            <span>
+              Reference search checks booking records saved in this browser&apos;s
+              local storage only (no centralized booking database).
+            </span>
+          </p>
+        </section>
+
+        {actionFeedback && (
+          <div
+            className={`action-feedback is-${actionFeedback.type}`}
+            role={actionFeedback.type === 'error' ? 'alert' : 'status'}
+          >
+            <Icon
+              name={actionFeedback.type === 'error' ? 'alertTriangle' : 'check'}
+              size={16}
+            />
+            <span>{actionFeedback.text}</span>
+          </div>
+        )}
+
+        {!isSearching ? (
+          <div className="tabs" role="tablist" aria-label="Booking status filter">
+            {TABS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                aria-selected={tab === name}
+                className={`tab ${tab === name ? 'is-active' : ''}`}
+                onClick={() => setTab(name)}
+              >
+                {name}
+                <span className="tab-count">{counts[name]}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="search-results-banner">
+            <strong>
+              Search results for &ldquo;{trimmedSearch}&rdquo; ({visible.length})
+            </strong>
+            <span className="muted-sm">Showing matches across all statuses</span>
+          </div>
+        )}
 
         {visible.length === 0 ? (
           <div className="empty-state">
             <span className="empty-icon">
-              <Icon name="package" size={26} />
+              <Icon name={isSearching ? 'search' : 'package'} size={26} />
             </span>
-            <h2>No {tab.toLowerCase()} bookings</h2>
+            <h2>
+              {isSearching
+                ? 'No matching booking found'
+                : `No ${tab.toLowerCase()} bookings`}
+            </h2>
             <p>
-              {tab === 'Upcoming'
-                ? 'Book an item and it will show up here with pickup details.'
-                : tab === 'Active'
-                  ? 'Nothing is out on rent right now. Your next pickup is listed under Upcoming.'
-                  : 'Completed rentals and their deposits will appear here.'}
+              {isSearching
+                ? "No matching booking was found in this browser's saved booking history."
+                : tab === 'Upcoming'
+                  ? 'Submit a rental request and it will appear here with its booking reference and progress timeline.'
+                  : tab === 'Active'
+                    ? 'Nothing is currently out on rent in this browser.'
+                    : tab === 'Completed'
+                      ? 'Returned rentals will appear here once completed.'
+                      : 'Cancelled rental requests saved in this browser will appear here.'}
             </p>
-            <a className="btn btn--primary" href="#/browse">
-              Browse items
-            </a>
+            {isSearching ? (
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => setSearchQuery('')}
+              >
+                Clear search
+              </button>
+            ) : (
+              <a className="btn btn--primary" href="#/browse">
+                Browse items
+              </a>
+            )}
           </div>
         ) : (
           <div className="booking-list">
-            {visible.map((booking) => (
-              <article className="booking-card" key={booking.id}>
-                <img
-                  className="booking-thumb"
-                  src={booking.product?.image}
-                  alt={booking.product?.name}
-                />
-                <div className="booking-card-main">
-                  <div className="booking-card-top">
-                    <div>
-                      <span className="product-cat">Booking {booking.id}</span>
-                      <h3>{booking.product?.name}</h3>
-                    </div>
-                    <span
-                      className={`status status--${booking.status.toLowerCase()}`}
-                    >
-                      <span className="status-dot" />
-                      {booking.status === 'Active' ? 'Active rental' : booking.status}
-                    </span>
-                  </div>
+            {visible.map((booking) => {
+              const items = booking.items;
+              const firstItem = items[0];
+              const thumbSrc =
+                firstItem?.image ||
+                productById[firstItem?.productId]?.image ||
+                booking.product?.image;
+              const thumbAlt = firstItem?.name || 'Rental item';
+              const totalUnits = items.reduce(
+                (sum, item) => sum + (item.quantity || 1),
+                0
+              );
+              const heading =
+                items.length === 1
+                  ? `${items[0].name}${items[0].quantity > 1 ? ` × ${items[0].quantity}` : ''}`
+                  : `${items.length} products (${totalUnits} units)`;
 
-                  <div className="booking-facts">
-                    <span>
-                      <Icon name="calendar" size={15} />
-                      {formatDate(booking.startDate)} → {formatDate(booking.endDate)}
-                    </span>
-                    <span>
-                      <Icon name="clock" size={15} />
-                      {rentalDays(booking.startDate, booking.endDate)}{' '}
-                      {rentalDays(booking.startDate, booking.endDate) === 1
-                        ? 'day'
-                        : 'days'}
-                    </span>
-                    <span>
-                      <Icon name="pin" size={15} />
-                      {booking.pickup || 'Gate 2 pickup hub'}
-                    </span>
-                  </div>
+              const totalRental = Number(booking.totalRental ?? booking.rental ?? 0);
+              const totalDeposit = Number(booking.totalDeposit ?? booking.deposit ?? 0);
+              const totalPayable = Number(
+                booking.totalPayable ?? booking.total ?? totalRental + totalDeposit
+              );
+              const durationDays = getDisplayDuration(booking, items);
+              const canCancel = canTransitionStatus(booking.status, 'Cancelled');
+              const canReturn = canTransitionStatus(booking.status, 'Returned');
 
-                  <div className="booking-card-foot">
-                    <div className="booking-amount">
-                      <strong>{money(booking.total)}</strong>
-                      <span>
-                        incl. {money(booking.deposit)} deposit ·{' '}
-                        {booking.status === 'Completed'
-                          ? 'refunded'
-                          : 'refundable on return'}
+              return (
+                <article className="booking-card" key={booking.ref}>
+                  {thumbSrc ? (
+                    <img
+                      className="booking-thumb"
+                      src={thumbSrc}
+                      alt={thumbAlt}
+                    />
+                  ) : (
+                    <span className="booking-thumb booking-thumb--fallback">
+                      <Icon name="package" size={28} />
+                    </span>
+                  )}
+
+                  <div className="booking-card-main">
+                    <div className="booking-card-top">
+                      <div>
+                        <span className="product-cat">
+                          Ref {booking.ref} · {items.length}{' '}
+                          {items.length === 1 ? 'product' : 'products'} ·{' '}
+                          {durationDays} {durationDays === 1 ? 'day' : 'days'}
+                        </span>
+                        <h3>
+                          <a href={`#/bookings/${encodeURIComponent(booking.ref)}`}>
+                            {heading}
+                          </a>
+                        </h3>
+                      </div>
+                      <span
+                        className={`status status--${statusSlug(booking.status)}`}
+                      >
+                        <span className="status-dot" />
+                        {booking.status}
                       </span>
                     </div>
-                    <div className="booking-actions">
-                      <a
-                        className="btn btn--ghost btn--sm"
-                        href={`#/product/${booking.productId}`}
-                      >
-                        View item
-                      </a>
-                      {booking.status === 'Active' && (
-                        <button
-                          className="btn btn--primary btn--sm"
-                          onClick={() => completeBooking(booking.id)}
+
+                    <ul className="booking-items-mini">
+                      {items.map((item) => (
+                        <li key={`${item.productId}-${item.startDate}`}>
+                          <span>
+                            <strong>
+                              {item.name} × {item.quantity}
+                            </strong>
+                            {' · '}
+                            {formatDate(item.startDate)} →{' '}
+                            {formatDate(item.endDate)} ({item.duration}{' '}
+                            {item.duration === 1 ? 'day' : 'days'})
+                          </span>
+                          <span>{money(item.rentalAmount)}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="booking-facts">
+                      <span>
+                        <Icon name="user" size={15} />
+                        {booking.renterDetails?.name || booking.renter || 'Renter'}
+                        {booking.renterDetails?.phone
+                          ? ` · ${booking.renterDetails.phone}`
+                          : ''}
+                      </span>
+                      <span>
+                        <Icon name="pin" size={15} />
+                        {booking.pickup || 'BorrowBox Hub · Gate 2'}
+                      </span>
+                      {booking.notificationStatus && (
+                        <span
+                          className={`booking-email-tag is-${booking.notificationStatus}`}
                         >
-                          Mark as returned
-                        </button>
-                      )}
-                      {booking.status === 'Upcoming' && (
-                        <span className="return-note">
-                          <Icon name="calendar" size={14} />
-                          Return by {formatDate(booking.endDate)}
+                          <Icon name="mail" size={14} />
+                          {booking.notificationStatus === 'sent' &&
+                            `Email accepted${booking.notificationSentAt ? ` (${formatDateTime(booking.notificationSentAt)})` : ''}`}
+                          {booking.notificationStatus === 'pending' &&
+                            'Sending email notification…'}
+                          {booking.notificationStatus === 'failed' &&
+                            'Email notification failed'}
+                          {booking.notificationStatus === 'not_configured' &&
+                            'Email not configured'}
                         </span>
                       )}
                     </div>
+
+                    <div className="booking-card-foot">
+                      <div className="booking-amount">
+                        <strong>{money(totalPayable)}</strong>
+                        <span>
+                          Rental {money(totalRental)} + {money(totalDeposit)}{' '}
+                          refundable deposit
+                        </span>
+                      </div>
+
+                      <div className="booking-actions">
+                        <a
+                          className="btn btn--soft btn--sm"
+                          href={`#/bookings/${encodeURIComponent(booking.ref)}`}
+                        >
+                          View Details <Icon name="arrowRight" size={14} />
+                        </a>
+                        {canCancel && (
+                          <button
+                            type="button"
+                            className="btn btn--danger-outline btn--sm"
+                            onClick={() =>
+                              setPendingAction({ action: 'cancel', booking })
+                            }
+                          >
+                            Cancel Request
+                          </button>
+                        )}
+                        {canReturn && (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() =>
+                              setPendingAction({ action: 'return', booking })
+                            }
+                          >
+                            Mark as Returned
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
+
+      <BookingActionDialog
+        action={pendingAction?.action}
+        booking={pendingAction?.booking}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={handleConfirmAction}
+      />
     </div>
   );
 }

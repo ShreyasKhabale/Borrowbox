@@ -8,8 +8,10 @@ import BrowsePage from './pages/BrowsePage';
 import ProductPage from './pages/ProductPage';
 import BookingPage from './pages/BookingPage';
 import BookingsPage from './pages/BookingsPage';
+import BookingDetailPage from './pages/BookingDetailPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import AuthPage from './pages/AuthPage';
+import CartPage from './pages/CartPage';
 import Icon from './components/Icons';
 
 function Toast() {
@@ -39,9 +41,17 @@ function Routes() {
     case 'product':
       return <ProductPage id={segments[1]} />;
     case 'book':
-      return <BookingPage id={segments[1]} />;
+      return <BookingPage id={segments[1]} mode="direct" />;
+    case 'checkout':
+      return <BookingPage mode="cart" />;
     case 'bookings':
-      return <BookingsPage />;
+      return segments[1] ? (
+        <BookingDetailPage bookingId={decodeURIComponent(segments[1])} />
+      ) : (
+        <BookingsPage />
+      );
+    case 'cart':
+      return <CartPage />;
     case 'how-it-works':
       return <HowItWorksPage />;
     case 'login':

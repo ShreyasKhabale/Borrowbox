@@ -94,6 +94,40 @@ const ICONS = {
     </>
   ),
   refresh: <path d="M4 10a8 8 0 0 1 13.5-4.5L20 8M20 4v4h-4M20 14a8 8 0 0 1-13.5 4.5L4 16M4 20v-4h4" />,
+  cart: (
+    <>
+      <circle cx="9" cy="19.5" r="1.5" />
+      <circle cx="17.5" cy="19.5" r="1.5" />
+      <path d="M3 4h2.5l2.1 10.5a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 1.95-1.55L21 7.5H6.2" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V4.8a.8.8 0 0 1 .8-.8h4.4a.8.8 0 0 1 .8.8V7" />
+      <path d="M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-12" />
+      <path d="M10 11.5v5M14 11.5v5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 7 8 6 8-6" />
+    </>
+  ),
+  alertTriangle: (
+    <>
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+      <path d="M12 9v4M12 17h.01" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 20, className = '', ...rest }) {

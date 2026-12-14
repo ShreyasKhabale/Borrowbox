@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="645" rx="235" ry="26" fill="#111827" opacity="0.14"/>
+  <!-- Outer aluminium case -->
+  <rect x="175" y="185" width="450" height="440" rx="28" fill="#334155"/>
+  <rect x="195" y="205" width="410" height="400" rx="20" fill="#1e293b"/>
+  <!-- Bit grid (3 rows of steel precision bits) -->
+  <g fill="#cbd5e1" stroke="#64748b" stroke-width="1.5">
+    <rect x="225" y="235" width="22" height="58" rx="4"/>
+    <rect x="260" y="235" width="22" height="58" rx="4"/>
+    <rect x="295" y="235" width="22" height="58" rx="4"/>
+    <rect x="330" y="235" width="22" height="58" rx="4"/>
+    <rect x="365" y="235" width="22" height="58" rx="4"/>
+    <rect x="400" y="235" width="22" height="58" rx="4"/>
+    <rect x="435" y="235" width="22" height="58" rx="4"/>
+    <rect x="470" y="235" width="22" height="58" rx="4"/>
+    <rect x="505" y="235" width="22" height="58" rx="4"/>
+    <rect x="540" y="235" width="22" height="58" rx="4"/>
+    <rect x="225" y="315" width="22" height="58" rx="4"/>
+    <rect x="260" y="315" width="22" height="58" rx="4"/>
+    <rect x="295" y="315" width="22" height="58" rx="4"/>
+    <rect x="330" y="315" width="22" height="58" rx="4"/>
+    <rect x="365" y="315" width="22" height="58" rx="4"/>
+    <rect x="400" y="315" width="22" height="58" rx="4"/>
+    <rect x="435" y="315" width="22" height="58" rx="4"/>
+    <rect x="470" y="315" width="22" height="58" rx="4"/>
+    <rect x="505" y="315" width="22" height="58" rx="4"/>
+    <rect x="540" y="315" width="22" height="58" rx="4"/>
+  </g>
+  <!-- Precision screwdriver handle -->
+  <rect x="235" y="425" width="275" height="44" rx="16" fill="#475569"/>
+  <rect x="235" y="425" width="54" height="44" rx="14" fill="#16a34a"/>
+  <rect x="510" y="438" width="65" height="18" rx="4" fill="#cbd5e1"/>
+  <!-- Pry tool & tweezers -->
+  <rect x="235" y="508" width="160" height="22" rx="10" fill="#16a34a"/>
+  <path d="M425 510 L575 516 L575 524 L425 530 Z" fill="#94a3b8"/>
+</svg>

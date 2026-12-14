@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+    <radialGradient id="fanGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#16a34a" stop-opacity="0.06"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="615" rx="270" ry="30" fill="#111827" opacity="0.14"/>
+  <!-- Elevated rear lip -->
+  <polygon points="150,480 230,270 570,270 650,480" fill="#111827"/>
+  <!-- Main cooling surface -->
+  <polygon points="130,520 220,285 580,285 670,520" fill="#1f2937" stroke="#374151" stroke-width="5"/>
+  <polygon points="165,500 240,305 560,305 635,500" fill="#0f172a"/>
+  <!-- Dual fans -->
+  <circle cx="315" cy="402" r="80" fill="url(#fanGlow)" stroke="#334155" stroke-width="5"/>
+  <circle cx="485" cy="402" r="80" fill="url(#fanGlow)" stroke="#334155" stroke-width="5"/>
+  <!-- Fan blades left -->
+  <g fill="#334155">
+    <ellipse cx="315" cy="364" rx="14" ry="32"/>
+    <ellipse cx="315" cy="440" rx="14" ry="32"/>
+    <ellipse cx="277" cy="402" rx="32" ry="14"/>
+    <ellipse cx="353" cy="402" rx="32" ry="14"/>
+  </g>
+  <circle cx="315" cy="402" r="18" fill="#16a34a"/>
+  <!-- Fan blades right -->
+  <g fill="#334155">
+    <ellipse cx="485" cy="364" rx="14" ry="32"/>
+    <ellipse cx="485" cy="440" rx="14" ry="32"/>
+    <ellipse cx="447" cy="402" rx="32" ry="14"/>
+    <ellipse cx="523" cy="402" rx="32" ry="14"/>
+  </g>
+  <circle cx="485" cy="402" r="18" fill="#16a34a"/>
+  <!-- Front laptop stoppers -->
+  <rect x="210" y="512" width="60" height="16" rx="5" fill="#475569"/>
+  <rect x="530" y="512" width="60" height="16" rx="5" fill="#475569"/>
+</svg>

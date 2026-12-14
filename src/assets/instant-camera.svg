@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#f0f2f4"/>
+      <stop offset="100%" stop-color="#dcdfe3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="635" rx="215" ry="26" fill="#111827" opacity="0.14"/>
+  <!-- Camera body -->
+  <rect x="200" y="210" width="400" height="350" rx="52" fill="#f8fafc" stroke="#cbd5e1" stroke-width="5"/>
+  <!-- Mint/sage accent strip -->
+  <rect x="200" y="340" width="400" height="90" fill="#dcfce7"/>
+  <!-- Viewfinder & Flash -->
+  <rect x="248" y="248" width="90" height="48" rx="12" fill="#1e293b"/>
+  <rect x="260" y="258" width="66" height="28" rx="6" fill="#e2e8f0"/>
+  <rect x="488" y="248" width="62" height="62" rx="14" fill="#1e293b"/>
+  <circle cx="519" cy="279" r="14" fill="#334155"/>
+  <!-- Shutter button -->
+  <circle cx="268" cy="368" r="24" fill="#16a34a" stroke="#15803d" stroke-width="4"/>
+  <!-- Center lens -->
+  <circle cx="400" cy="390" r="102" fill="#e2e8f0" stroke="#94a3b8" stroke-width="6"/>
+  <circle cx="400" cy="390" r="78" fill="#1e293b"/>
+  <circle cx="400" cy="390" r="50" fill="#0f172a" stroke="#475569" stroke-width="5"/>
+  <circle cx="382" cy="372" r="14" fill="#38bdf8" opacity="0.55"/>
+  <!-- Ejecting instant photo -->
+  <rect x="315" y="545" width="170" height="125" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="330" y="558" width="140" height="84" rx="4" fill="#bbf7d0"/>
+</svg>

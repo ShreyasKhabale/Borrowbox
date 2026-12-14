@@ -6,5 +6,9 @@ export default defineConfig({
   // Relative asset paths so the same build works at / locally and at
   // /modulab/ on GitHub Pages.
   base: './',
-  server: { port: 5173 },
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+  },
 });

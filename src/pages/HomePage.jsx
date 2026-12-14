@@ -16,7 +16,7 @@ const STEPS = [
   {
     icon: 'search',
     title: 'Find it nearby',
-    text: 'Search 10 everyday products listed by verified hosts within walking distance of your campus.',
+    text: `Search ${PRODUCTS.length} everyday products from our sample campus catalogue within walking distance.`,
   },
   {
     icon: 'calendar',
@@ -32,8 +32,9 @@ const STEPS = [
 
 export default function HomePage() {
   const { location, setLocation } = useApp();
-  const popular = PRODUCTS.filter((product) => product.popular);
-  const recommended = PRODUCTS.filter((product) => !product.popular);
+  const popular = PRODUCTS.filter((product) => product.popular).slice(0, 6);
+  const recommended = PRODUCTS.filter((product) => !product.popular).slice(0, 6);
+  const lowestPrice = Math.min(...PRODUCTS.map((product) => product.price));
 
   function handleSearch(event) {
     event.preventDefault();
@@ -51,7 +52,7 @@ export default function HomePage() {
         <div className="container hero-grid">
           <div className="hero-copy">
             <span className="eyebrow">
-              <span className="dot" /> Now live in 5 campus neighbourhoods
+              <span className="dot" /> Now live in {LOCATIONS.length} campus neighbourhoods
             </span>
             <h1>
               Rent what you need,
@@ -96,16 +97,16 @@ export default function HomePage() {
 
             <div className="hero-stats">
               <div>
-                <strong>{PRODUCTS.length}+</strong>
-                <span>items nearby</span>
+                <strong>{PRODUCTS.length}</strong>
+                <span>items in catalogue</span>
               </div>
               <div>
-                <strong>₹25<span>/day</span></strong>
+                <strong>{money(lowestPrice)}<span>/day</span></strong>
                 <span>starting price</span>
               </div>
               <div>
                 <strong>2,400+</strong>
-                <span>student rentals</span>
+                <span>sample rentals</span>
               </div>
             </div>
           </div>
@@ -191,7 +192,7 @@ export default function HomePage() {
               <h2>Most borrowed near {location.split(',')[0]}</h2>
             </div>
             <a className="link-arrow" href="#/browse">
-              Browse all <Icon name="arrowRight" size={16} />
+              Browse all {PRODUCTS.length} <Icon name="arrowRight" size={16} />
             </a>
           </div>
 
@@ -241,6 +242,9 @@ export default function HomePage() {
               <span className="section-kicker">Recommended for you</span>
               <h2>Based on your campus and budget</h2>
             </div>
+            <a className="link-arrow" href="#/browse">
+              View all {PRODUCTS.length} items <Icon name="arrowRight" size={16} />
+            </a>
           </div>
           <div className="product-grid">
             {recommended.map((product) => (

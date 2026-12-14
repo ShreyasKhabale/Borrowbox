@@ -12,7 +12,7 @@ const LINKS = [
 
 export default function Navbar() {
   const { path } = useRoute();
-  const { user, bookings, signOut } = useApp();
+  const { user, bookings, cartCount, signOut } = useApp();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -61,6 +61,16 @@ export default function Navbar() {
         </nav>
 
         <div className="header-actions">
+          <a
+            className={`cart-btn ${path === '/cart' ? 'is-active' : ''}`}
+            href="#/cart"
+            aria-label={`Rental cart (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
+            onClick={() => setOpen(false)}
+          >
+            <Icon name="cart" size={18} />
+            <span className="cart-btn-label">Cart</span>
+            {cartCount > 0 && <span className="nav-badge">{cartCount}</span>}
+          </a>
           {user ? (
             <div className="user-chip">
               <span className="avatar">{user.name.charAt(0).toUpperCase()}</span>
